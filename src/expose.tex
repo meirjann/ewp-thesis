@@ -1,0 +1,130 @@
+\documentclass[expose]{ewp}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section{Problemstellung und Motivation}
+
+Digitale HACCP-Nachweise (Hazard Analysis Critical Control Points) verlieren an Relevanz, wenn ihre Integrität nicht gesichert ist. 
+Ein Betreiber, Administrator oder Angreifer könnte Messwerte oder Protokolle nachträglich ändern oder löschen. 
+Ein reines Audit-Log in derselben Datenbank bietet keinen ausreichenden Schutz, da Administratoren oder Angreifer es direkt verändern können \citep{schneier1999}.
+
+Ziel der Arbeit ist ein Konzept und ein Prototyp, mit dem jede nachträgliche Änderung erkennbar und gegenüber einem externen Prüfer nachweisbar wird.
+Dabei werden verschiedene Aspekte untersucht, etwa die Datenerfassung über eine mobile App oder Website, die Verarbeitung und Speicherung sowie die Integritätsprüfung.
+
+\section{Hypothesen}
+
+\begingroup
+\renewcommand{\labelenumi}{\roman{enumi}.}
+\begin{enumerate}
+  \item Ein Hash-Tree (Merkle-Tree) über die Messwerte und Protokolle ermöglicht die Erkennung jeder Änderung, Löschung oder Umordnung. Ein ereignisbasierter Auditlog wäre bei privilegierten Angriffen nicht wirksam \citep{crosby2009, rfc9162}.  
+  \item Der zusätzliche Aufwand bleibt bei realistischer Last (etwa 1.000 Sensoren mit einem Messwert pro Minute) unter 5\% Durchsatz oder Schreiblatenz.  
+  \item Die App kann selbst erfasste Protokolle beim Abschluss und Speichern direkt signieren. Dadurch ist zwischen Erfassung und Upload keine Manipulation möglich \citep{owaspmasvs}.
+\end{enumerate}
+\endgroup
+\section{Vorgehen}
+
+\begingroup
+\renewcommand{\labelenumi}{\roman{enumi}.}
+\begin{enumerate}
+  \item Bedrohungsmodell der Datenkette mit STRIDE \citep{shostack2014}. Akteure (Mitarbeiter, Kunden, Admins usw.) und Vertrauensgrenzen werden definiert.
+  \item Konzept: Was wird wo verkettet oder signiert (Datenbank, Gateway, Ingestion, App, Report)?
+  \item Prototyp als kleine Plattform, die Sensordaten oder Webinputs entgegennimmt, signiert und HACCP-konform ablegt.
+  \item Evaluation: Angriffsszenarien gegen Baseline und Prototyp sowie Lastmessung.
+  \item Diskussion: Grenzen des Ansatzes, etwa wenn der Sensor selbst manipuliert wird.
+  \item Betrachtung verwandter Arbeiten: Wie speichern wir manipulationssichere Logs \citep{schneier1999, crosby2009, rfc9162}? Absichern von LoRaWAN \citep{lorawan11, yang2018, butun2019, demoraes2021}. Darstellung von Manipulationsversuchen.  
+\end{enumerate}
+\endgroup
+
+Abbildung~\ref{fig:architektur} zeigt die geplante Architektur der Plattform.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{Bachelor Arbeit Expose Grafik.png}
+  \caption{Architektur: Datenerfassung über App, Webportal und LoRaWAN-Sensoren bis zur Ablage und Auswertung}
+  \label{fig:architektur}
+\end{figure}
+
+\section{Timeline}
+
+% 15% StartRecherche 20% Konzept 30% Prototyp 20% Evaluation 15% Schreiben und Rest
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  Zeitraum & Arbeitspaket \\
+  \midrule
+  KW 43 bis KW 45 & Literatur-Recherche und Bedrohungsmodell \\
+  KW 45 bis KW 46 & Konzept \\
+  KW 46 bis KW 50 & Prototyp \\
+  KW 50 bis KW 52 & Evaluation  \\
+  KW 52 bis KW 53 & Schreiben und Puffer \\
+  \bottomrule
+\end{tabularx}
+
+\newpage 
+
+\section{Vorläufige Gliederung}
+
+\begingroup
+\renewcommand{\labelenumi}{\theenumi}
+\renewcommand{\theenumii}{\theenumi.\arabic{enumii}}
+\renewcommand{\labelenumii}{\theenumii}
+\renewcommand{\theenumiii}{\theenumii.\arabic{enumiii}}
+\renewcommand{\labelenumiii}{\theenumiii}
+
+\begin{enumerate}
+  \item \textbf{Einleitung}
+  \begin{enumerate}
+    \item Motivation
+    \item Problemstellung
+    \item Zielsetzung
+    \item Hypothesen
+  \end{enumerate}
+  \item \textbf{Grundlagen}
+  \begin{enumerate}
+    \item HACCP-Dokumentationspflichten
+    \item LoRaWAN-Sicherheit
+    \item Hash-Ketten und Merkle-Bäume
+    \item Digitale Signaturen
+  \end{enumerate}
+  \item \textbf{Related Work}
+  \begin{enumerate}
+    \item Manipulationssichere Logs
+    \item LoRaWAN-Sicherheitsanalysen
+    \item Transparency Logs
+  \end{enumerate}
+  \item \textbf{Bedrohungsmodell}
+  \begin{enumerate}
+    \item Systemmodell
+    \item Angreifermodell
+    \item STRIDE-Analyse
+  \end{enumerate}
+  \item \textbf{Konzept}
+  \begin{enumerate}
+    \item Verkettung
+    \item Signatur in der App
+    \item Verifikation
+    \item Report
+  \end{enumerate}
+  \item \textbf{Implementierung des Prototyps}
+  \item \textbf{Evaluation}
+  \begin{enumerate}
+    \item Angriffsszenarien
+    \item Performance
+    \item Vergleich mit der Baseline
+  \end{enumerate}
+  \item \textbf{Diskussion und Fazit}
+  \begin{enumerate}
+    \item Grenzen
+    \item Future Work
+    \begin{enumerate}
+      \item Externe Verankerung
+      \item Sensor-Attestierung
+    \end{enumerate}
+  \end{enumerate}
+\end{enumerate}
+\endgroup
+
+\printbibliography
+\end{document}
