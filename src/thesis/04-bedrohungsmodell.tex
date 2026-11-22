@@ -2,49 +2,51 @@
 \label{ch:bedrohungsmodell}
 
 \section{Systemelemente}
+\label{sec:systemelemente}
 
-Um das Bedrohungsmodell zu definieren, werden alle potentiellen Akteure, betroffene Prozesse und der gesamte Datenfluss betrachtet.
+Um das Bedrohungsmodell zu definieren, werden alle potentiellen Akteure, betroffenen Prozesse und der gesamte Datenfluss betrachtet.
 
-Als erster Akteur wird der / die Mitarbeitende des Kunden betrachtet. Dieser Akteur kann über manuelle Messungen in der App Werte eintragen, die geloggt und gespeichert werden.
-Außerdem hat der Akteur die Möglichkeit physisch auf die Sensoren zuzugreifen und diese zu beeinflussen.
+Als erster Akteur wird der oder die Mitarbeitende des Kunden betrachtet. Dieser Akteur kann über manuelle Messungen in der App Werte eintragen, die geloggt und gespeichert werden.
+Außerdem hat der Akteur die Möglichkeit, physisch auf die Sensoren zuzugreifen und diese zu beeinflussen.
 
-Ein Sensor liest periodisch die Werte der Umgebung aus und sendet diese über das LoRaWAN Protokoll an den Sensor Server.
+Ein Sensor liest periodisch die Werte der Umgebung aus und sendet diese über das LoRaWAN-Protokoll an den Sensor Server.
 
-Die App ist die Schnittstelle zwischen Mitarbeiter und der Plattform. Diese hat keine eigenen Befugnisse und dient lediglich als Kommunikationsweg.
+Die App ist die Schnittstelle zwischen Mitarbeitenden und der Plattform. Diese hat keine eigenen Befugnisse und dient lediglich als Kommunikationsweg.
 
-Auf der Website dürfen keine Werte hinzugefügt, verändert oder gelöscht werden. Die Website wird von Administratoren verwendet um Mitarbeitende zu verwalten.
+Auf der Website dürfen keine Werte hinzugefügt, verändert oder gelöscht werden. Die Website wird von Administratoren verwendet, um Mitarbeitende zu verwalten.
 
-Ein Administrator gehört dem Kunden an und hat erweiterte Berechtigungen eines Mitarbeitenden gegenüber. Kann aber selbstständig keine Daten verwalten oder die Daten anderer Kunden einsehen.
+Ein Administrator gehört dem Kunden an und hat einem Mitarbeitenden gegenüber erweiterte Berechtigungen, kann aber selbstständig keine Daten verwalten oder die Daten anderer Kunden einsehen.
 
-Betreiber sind die Inhaber der Platform. Sie haben administrative Rechte auf dem Webportal und können im Notfall die Daten einsehen, sie dürfen aber keine Datensätze verändern, hinzufügen oder löschen.
+Betreiber sind die Inhaber der Plattform. Sie haben administrative Rechte auf dem Webportal und können im Notfall die Daten einsehen, sie dürfen aber keine Datensätze verändern, hinzufügen oder löschen.
 
-Externe Prüfende haben vollständigen lesenden Einblick auf die Daten und verifizieren die Korrektheit und Vollständigkeit der Datensätze. Prüfer sind unabhängig vom Kunden und Betreiber.
+Externe Prüfende haben vollständigen lesenden Einblick in die Daten und verifizieren die Korrektheit und Vollständigkeit der Datensätze. Prüfende sind unabhängig vom Kunden und Betreiber.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.8\linewidth]{mermaid/01-datenfluss}
-  \caption{Datenflussdiagramm der Anwendung, von Datenaufnahme bis zur Prüfung}
+  \caption{Datenflussdiagramm der Anwendung, von der Datenaufnahme bis zur Prüfung}
   \label{fig:datenfluss}
 \end{figure}
 
-In Abbildung 4.1 ist das Datenflussdiagramm der Platform dargestellt.
+In Abbildung~\ref{fig:datenfluss} ist das Datenflussdiagramm der Plattform dargestellt.
 
-Die Platform besteht aus den Modulen Sensor Server, Ingestion, Datenbank Speicher für Sensorwerte, Rule Engine, Webportal, Keystore, Logging und Log Tree.
+Die Plattform besteht aus den Modulen Sensor Server, Ingestion, Datenbank-Speicher für Sensorwerte, Rule Engine, Webportal, Keystore, Logging und Log Tree.
 
 Als Eingangspunkte in das System gelten die Sensoren und die App.
 
-Der Sensor überträgt Messpunkte über das LoRaWAN Protokoll an das LoRa Gateway, dieses steht auch beim Kunden, in Funkreichweite zum Sensor.
+Der Sensor überträgt Messpunkte über das LoRaWAN-Protokoll an das LoRa-Gateway. Dieses steht auch beim Kunden in Funkreichweite zum Sensor.
 Dieses Gateway sendet alle Daten an den Sensor Server, welcher die Sensoren verwaltet.
-Der Sensor Server gibt die Daten unverändert über eine TCP/IP Schnittstelle an das Ingestion Modul.
-Im Ingestion Modul laufen auch die manuellen Messpunkte aus der App ein.
+Der Sensor Server gibt die Daten unverändert über eine TCP/IP-Schnittstelle an das Ingestion-Modul weiter.
+Im Ingestion-Modul laufen auch die manuellen Messpunkte aus der App ein.
 
 Von der Ingestion gehen die Daten über einen Weg (A) an den Datenspeicher für Sensorwerte. Dort werden sie abgelegt.
-Die Rule Engine betrachtet neue Werte und analysiert mit gespeicherten Schwellwerten, die aus dem Webportal stammen, ob es alarme gibt.
+Die Rule Engine betrachtet neue Werte und analysiert mit gespeicherten Schwellwerten, die aus dem Webportal stammen, ob es Alarme gibt.
 
-Der zweite Weg (B) der Daten, führt in das Logging Modul. Hier werden mithilfe von Keys aus dem Keystore die eingegangenen Daten signiert und als Hash-Chain im Log Tree Speicher abgelegt. 
-Externe Prüfende können über den Verifier die signierten Daten lesen und auswerten. 
+Der zweite Weg (B) der Daten führt in das Logging-Modul. Hier werden mithilfe von Keys aus dem Keystore die eingegangenen Daten signiert und als Hash-Chain im Log-Tree-Speicher abgelegt.
+Externe Prüfende können über den Verifier die signierten Daten lesen und auswerten.
 
 \section{Vertrauensgrenzen}
+\label{sec:vertrauensgrenzen}
 
 \begin{figure}[htbp]
   \centering
@@ -53,37 +55,39 @@ Externe Prüfende können über den Verifier die signierten Daten lesen und ausw
   \label{fig:vertrauensgrenzen}
 \end{figure}
 
-In Abbildung 4.2 ist zu erkennen, dass die Vertrauensgrenzen in Blöcke aufgeteilt sind.
+In Abbildung~\ref{fig:vertrauensgrenzen} ist zu erkennen, dass die Vertrauensgrenzen in Blöcke aufgeteilt sind.
 
-Die Platform gilt zuerst auch als nicht vertrauenswürdig, bis das Vertrauen über externe Prüfende hergestellt wird. Ab diesem Zeitpunkt ist die Platform auch vertrauenswürdig und wird als solche behandelt. Alle Daten, die über das Ingestion Modul in der Platform einfließen werden konform behandelt und landen korrekt in allen anderen Modulen.
+Die Plattform gilt zuerst auch als nicht vertrauenswürdig, bis das Vertrauen über externe Prüfende hergestellt wird. Ab diesem Zeitpunkt ist die Plattform auch vertrauenswürdig und wird als solche behandelt. Alle Daten, die über das Ingestion-Modul in die Plattform einfließen, werden konform behandelt und landen korrekt in allen anderen Modulen.
 
-Hingegen zur Plattform, gelten die Betreiber, Administratoren und der Server auf dem die Platform liegt, als nicht vertrauenswürdig. Ein Betreiber kann die Daten verändern, hinzufügen oder entfernen. Selbiges gilt für die Administratoren, die in einem möglichen Szenario, Fehler der Mitarbeitenden vertuschen möchte. Der Server kann angegriffen werden und dadurch die Datenbank beeinflusst (durch Löschen der Datensätze).
+Im Gegensatz zur Plattform gelten die Betreiber, Administratoren und der Server, auf dem die Plattform liegt, als nicht vertrauenswürdig. Ein Betreiber kann die Daten verändern, hinzufügen oder entfernen. Selbiges gilt für die Administratoren, die in einem möglichen Szenario Fehler der Mitarbeitenden vertuschen möchten. Der Server kann angegriffen und dadurch die Datenbank beeinflusst werden (durch Löschen der Datensätze).
 
-Ein externer Prüfender ist immer vertrauenwürdig und unabhängig.
+Ein externer Prüfender ist immer vertrauenswürdig und unabhängig.
 
-Im Rahmen dieser Arbeit gelten auch Mitarbeitende und alle Personen mit physischen Zugriff auf die Sensoren als vertrauenswürdig.
+Im Rahmen dieser Arbeit gelten auch Mitarbeitende und alle Personen mit physischem Zugriff auf die Sensoren als vertrauenswürdig.
 
 Future Work:
 
-App, also Mitarbeitende als unvertrauenswürdig einzustufen. Diese können falsche Werte in der App eintragen und somit einen manipulierten Input an die Platform schicken.
-Auch Sensoren können manipuliert werden, insbesondere wenn ein bösartiger Akteur die Sensor Eingangswerte physisch manipuliert.
+App, also Mitarbeitende, als nicht vertrauenswürdig einzustufen. Diese können falsche Werte in der App eintragen und somit einen manipulierten Input an die Plattform schicken.
+Auch Sensoren können manipuliert werden, insbesondere wenn ein bösartiger Akteur die Sensor-Eingangswerte physisch manipuliert.
 
 \section{Schutzziele}
+\label{sec:schutzziele}
 
-Im laufe des Prozesses fallen verschiedene Daten an, die unterschiedliche Schutzziele erfüllen.
+Im Laufe des Prozesses fallen verschiedene Daten an, die unterschiedliche Schutzziele erfüllen.
 
-Die Messwerte der Sensoren und App Eingänge müssen die Ziele der Integrität, Vollständigkeit und Reihenfolge beachten.
-Bei Checklisten, die über die App eingereicht werden, muss die Urhheberschaft und Integrität gewährleistet sein.
+Die Messwerte der Sensoren und App-Eingänge müssen die Ziele der Integrität, Vollständigkeit und Reihenfolge beachten.
+Bei Checklisten, die über die App eingereicht werden, müssen die Urheberschaft und Integrität gewährleistet sein.
 
 Die App an sich muss die Vertraulichkeit erfüllen.
 
-Der Verifier und Report muss die Integrität und Nachweisbarkeit erfüllen.
+Der Verifier und der Report müssen die Integrität und Nachweisbarkeit erfüllen.
 
-Es gibt auch implizite Schutzziele, wie die DSGVO. Diese betreffen alle personenbezogenen Daten, aller Mitarbeitenden, Administratoren und Betreibern. 
+Es gibt auch implizite Schutzziele, wie die DSGVO. Diese betreffen alle personenbezogenen Daten aller Mitarbeitenden, Administratoren und Betreiber.
 
-Vor allem fällt das Endgerät und der Name der Mitarbeitern, die die App nutzen unter dieses Schutzziel.
+Vor allem fallen das Endgerät und der Name der Mitarbeitenden, die die App nutzen, unter dieses Schutzziel.
 
 \section{Angreifermodell}
+\label{sec:angreifermodell}
 
 \begin{figure}[htbp]
   \centering
@@ -93,38 +97,40 @@ Vor allem fällt das Endgerät und der Name der Mitarbeitern, die die App nutzen
 \end{figure}
 
 
-Abbildung 3 zeigt die potentiellen Angriffsvektoren, die es zu verteidigen gilt.
+Abbildung~\ref{fig:angreifermodell} zeigt die potentiellen Angriffsvektoren, die es zu verteidigen gilt.
 
-Als erster Angriffspunkt wird der oder die Mitarbeitende gesehen. Dieser Akteur versucht Fehler zu verstecken und liefert manipulierte Daten über die Sensoren oder die App an die Platform.
+Als erster Angriffspunkt wird der oder die Mitarbeitende gesehen. Dieser Akteur versucht, Fehler zu verstecken, und liefert manipulierte Daten über die Sensoren oder die App an die Plattform.
 
-Kundenverwaltung und Administration versucht im Nachhinein Überschreitungen von Schwellwerten zu verstecken, in dem Grenzwerte manipuliert werden oder andersweitig auf die Daten zugegriffen wird.
+Kundenverwaltung und Administration versuchen im Nachhinein, Überschreitungen von Schwellwerten zu verstecken, indem Grenzwerte manipuliert werden oder anderweitig auf die Daten zugegriffen wird.
 
 Plattformbetreiber schützen Kunden und greifen somit auf die Datenbank zu, um Fehlwerte zu entfernen oder zu korrigieren.
 
-Ein kompromittierter Server, kann einen Denial of Service (DoS) aufrufen und die ganze Platform oder die auf ihm liegenden Module deaktivieren. Des Weiteren kann ein schadhafter Server, fremdartigen Code ausführen und darüber möglichen Dritten einen Zugriff verschaffen und die Daten manipulieren.
+Ein kompromittierter Server kann einen Denial of Service (DoS) auslösen und die ganze Plattform oder die auf ihm liegenden Module deaktivieren. Des Weiteren kann ein schadhafter Server fremden Code ausführen und darüber möglichen Dritten einen Zugriff verschaffen und die Daten manipulieren.
 
-Dritte können über Sabotage am Server oder den Sensoren, Fehldaten in die Plattform leiten. Sie können auch über Jamming das LoRa Netz stören und mit Spamming ein DoS auf der Platform auslösen.
+Dritte können über Sabotage am Server oder an den Sensoren Fehldaten in die Plattform leiten. Sie können auch über Jamming das LoRa-Netz stören und mit Spamming einen DoS auf der Plattform auslösen.
 
 \newpage
 \section{Annahmen}
+\label{sec:annahmen}
 
-Durch die in 1.2 genannten Vertrauensgrenzen und die möglichen Bedrohungen aus 1.4 schließen wir folgende Annahmen.
+Durch die in Abschnitt~\ref{sec:vertrauensgrenzen} genannten Vertrauensgrenzen und die möglichen Bedrohungen aus Abschnitt~\ref{sec:angreifermodell} treffen wir folgende Annahmen.
 
 \begingroup
 \begin{enumerate}
-  \item Die Sensoren sind korrekt, sie wurden nicht manipuliert oder andersweitig beeinträchtigt. Sie bilden die Realität und Umgebung ab.
+  \item Die Sensoren sind korrekt, sie wurden nicht manipuliert oder anderweitig beeinträchtigt. Sie bilden die Realität und Umgebung ab.
   \item Eine bewusste Falscheingabe über die App ist ausgeschlossen. Alle Eingaben der Mitarbeitenden entsprechen der Wahrheit und tatsächlichen Ereignissen.
-  \item Kryptografisch anerkannte Algorithmen, wie Ed25519 und Shar-256, gelten als sicher.
-  \item Die ausgelieferte App ist nicht bösartig und wurde nicht vom Applikations-Distributor des Endgerätes manipuliert. 
+  \item Kryptografisch anerkannte Algorithmen, wie Ed25519 und SHA-256, gelten als sicher.
+  \item Die ausgelieferte App ist nicht bösartig und wurde nicht vom Applikations-Distributor des Endgerätes manipuliert.
   \item Der Sensor Server ist nicht öffentlich und wird nicht manipuliert. Die Ausgangsannahme dieser Arbeit schließt eine mutwillige Manipulation durch Betreiber aus.
 \end{enumerate}
 \endgroup
 
 
-Als Future Work könnten die Annahmen 1, 2, 3 und 4 entfernt  und eine stärkere Vertraulichkeit der Plattform betrachtet werden.
+Als Future Work könnten die Annahmen 1, 2, 3 und 4 entfernt und eine stärkere Vertraulichkeit der Plattform betrachtet werden.
 
 
 \section{STRIDE}
+\label{sec:stride}
 
 \begin{figure}[htbp]
   \centering
@@ -133,21 +139,21 @@ Als Future Work könnten die Annahmen 1, 2, 3 und 4 entfernt  und eine stärkere
   \label{fig:stride}
 \end{figure}
 
-Über die STRIDE Methode werden weitere Bedrohungsvektoren betrachtet.
+Über die STRIDE-Methode werden weitere Bedrohungsvektoren betrachtet.
 
-Unter den Spoofing Aspekt fällt, dass ein falscher Sensor, der nicht einem Kunden angehörig ist, Daten an die Platform sendet.
-Des Weiteren kann die App übernommen werden, in dem ein entsperrtes oder unsicheres Endgerät von einer dritten Person verwendet wird.
+Unter den Spoofing-Aspekt fällt, dass ein falscher Sensor, der keinem Kunden angehört, Daten an die Plattform sendet.
+Des Weiteren kann die App übernommen werden, indem ein entsperrtes oder unsicheres Endgerät von einer dritten Person verwendet wird.
 
-Beim Tampering werden die Datenbank, Sensordaten 
+Beim Tampering werden die Datenbank, Sensordaten
 
-Repudiaten betrachtet die Abstreitung von Checklisten und manuell eingetragenen Sensordaten über die App durch Mitarbeitende. Auch ein Betreiber kann die Änderung in der Datenbank abstreiten.
+Repudiation betrachtet das Abstreiten von Checklisten und manuell eingetragenen Sensordaten über die App durch Mitarbeitende. Auch ein Betreiber kann die Änderung in der Datenbank abstreiten.
 
-Information Disclosure die Personenbezogenen Daten werden bei einem Data Breach geleakt und daraus folgt eine Datenschutzverletzung der Mitarbeitenden und Kunden:innen
+Information Disclosure: Die personenbezogenen Daten werden bei einem Data Breach geleakt und daraus folgt eine Datenschutzverletzung der Mitarbeitenden und Kund:innen.
 
-Denial of Service über Jamming und Spamming kann die Platform kurzzeitig deaktiviert werden. Große Teile der Datenbank werden gelöscht und somit unwiederherstellbare Zustände hervorgerufen. Es können auch im Datenfluss einzelne Komponenten ausfallen.
+Denial of Service: Über Jamming und Spamming kann die Plattform kurzzeitig deaktiviert werden. Große Teile der Datenbank werden gelöscht und somit unwiederherstellbare Zustände hervorgerufen. Es können auch im Datenfluss einzelne Komponenten ausfallen.
 
-Elevate of Privilege, darüber kann ein Außenstehender den Eingangspunkt der Plattform, die Ingestion, übernehmen und somit sich im System ausbreiten. Auch Admin oder Betreiber Zugänge können geleakt werden und somit von unpreviligierten Akteuren verwendet werden.
-Kunde kommt an die Daten von anderen Kunden heran. 
+Elevation of Privilege: Darüber kann ein Außenstehender den Eingangspunkt der Plattform, die Ingestion, übernehmen und sich somit im System ausbreiten. Auch Admin- oder Betreiberzugänge können geleakt und somit von unprivilegierten Akteuren verwendet werden.
+Ein Kunde kommt an die Daten von anderen Kunden heran.
 
-Weitere, nicht direkt in der STRIDE Methode betrachtete Bedrohungsvektoren sind Replay Angriffe. Mit der erneuten Sendung von bereits abgeschickten Sensordaten können Duplikate in der Datenbank auftreten.
+Weitere, nicht direkt in der STRIDE-Methode betrachtete Bedrohungsvektoren sind Replay-Angriffe. Mit der erneuten Sendung von bereits abgeschickten Sensordaten können Duplikate in der Datenbank auftreten.
 Außerdem kann die App, ein Sensor oder gar der gesamte Server rückdatiert werden, um Sensordaten in ihrer Reihenfolge zu beeinflussen.
