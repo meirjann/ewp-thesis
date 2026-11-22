@@ -1,0 +1,69 @@
+\chapter{Einleitung}
+\label{ch:einleitung}
+\section{Motivation}
+
+Nach Artikel 5 der EU-Verordnung 852/2004 sind Lebensmittelunternehmer verpflichtet, Verfahrn einzurichten, die auf den Grundsätzen des HACCP-Konzepts (Hazard Analysis and Critical Control Points) basieren \cite{euen2004}.
+Als Lebensmittelunternehmer gelten nach Artikel 3 Nr. 2 der Verordnung 178/2002 nicht nur produzierende und verarbeitende Betriebe sondern auch Betriebe, unabhängig davon, ob sie privat, öffentlich oder gewinnerzielend sind, die Lebensmittel vertreiben \cite{eu1782002}.
+Somit sind auch die Gemeinschaftsverpflegungen in Schulen, Kindertagesstätten und Kantinen von der HACCP Pflicht betroffen \cite{laves2010}.
+Hauptbestandteil des HAACP-Konzepts ist die Gefahrenanalyse, auf dessen Grundlage die kritischen Kontrollpunkte hergeleitet werden.
+Für alle dieser Kontrollpunkte werden Schwellwerte deklariert, deren Einhaltung ständig beobachtet und dokumentiert werden muss \cite{bvlhaccp2013}.
+
+Unternehmen im Gastgewerbe bewerten den Digitalisierungsstand im eigenen Betrieb auf die Schulnote 2.9, was lediglich als befriedigend gewertet wird \cite{dihk2026}.
+Somit kann angenommen werden, dass auch die Temperaturlisten und Checklisten nach HACCP vielerorts nicht vollständig digitalisiert ist und in Papierform vorliegt.
+Eine automatisierte, digitale Erfassung über Sensoren vermeidet Ausfälle und Lücken durch Vergessen der Messung oder Nachtragungen. Des Weiteren sinkt der Dokumentationsaufwand und die Arbeitslast des Personals.
+Das ist besonders in den Branchen relevant, bei denen das Personal schon stark belastet ist.
+So berichtet beispielsweise die Gewerkschaft ver.di von einer hohen Arbeitslast und regelmäßigen Überstunden in Kindertagesstätten \cite{verdi2026}.
+
+Ein digitaler Nachweis ist nur ein gleichwertiger Ersatz für Papierdokumentationen, wenn dessen Integrität gewährleistet ist.
+Administratoren, die Betreiber der Platform oder gar externe Angreifer, könnten die Messwerte im Nachhinein verändern oder löschen. Somit könnten Schwellwertüberschreibungen vertuscht werden.
+Ein reiner Log in der gleichen Datenbank bietet keinen Schutz, da dieser genauso gelöscht, verändert oder deaktiviert werden kann, sobald ein Angreifer mit Schreibrechten darauf zugreift \cite{schneier1999}.
+
+Somit bewirken die Pflichten des HACCP-Konzepts implizit neben der reinen Datenerfassung weitere Anforderungen an IT-Systeme: Revisionssicherheit, Manipulationsschutz, Rückverfolgbarkeit, Vollständigkeit über die gesetzlichen Zeiträume und eine zeitnahe Alarmierung bei Schwellwertüberschreitungen.
+
+Diese Arbeit konzentriert sich auf die Revisionssicherheit und den Manipulationsschutz.
+
+\section{Zielsetzung}
+
+Ziel dieser Arbeit ist, das Konzept und die prototypische Umsetzung eines Verfahrens, welches nachträgliche Änderungen, Löschung oder Eintragung von HACCP-Kontrollpunkten erkennbar und gegenüber eines externen Prüfenden sichtbar macht.
+Dafür betrachten wir die gesamte Datenkette: DIe Erfassung über LoRaWAN-Sensoren und einer mobilen App, ein Webportal für die Administration, die Übertragung und Verarbeitung, die Speicherung sowie die Erstellung eines Reports.
+
+Daraus ergibt sich die folgende Forschungsfrage:
+\begin{quote}
+  Wie lässt sich eine digitale HACCP-Dokumentation so absichern, dass nachträgliche Manipulationen auch durch privilegierte Akteure zuverlässig erkannt werden, ohne den laufenden Betrieb wesentlich zu belasten?
+\end{quote}
+
+Nicht Gegenstand der Arbeit ist die Absicherung gegen Manipulationen an den Sensoren oder die Eingabge mutwilliger falscher manueller Sensorwerte.
+Die Grenze wird im Diskussionsteil der Arbeit aufgegriffen.
+
+
+\section{Hypothesen}
+
+In dieser Arbeit werden drei Thesen aufgestellt, um die Forschungsfrage zu beantworten.
+
+\begingroup
+\renewcommand{\labelenumi}{\roman{enumi}.}
+\begin{enumerate}
+  \item Ein Hash-Tree (Merkle-Tree) über die Messwerte und Protokolle ermöglicht die Erkennung jeder Änderung, Löschung oder Umordnung. Ein ereignisbasierter Auditlog wäre bei privilegierten Angriffen nicht wirksam \citep{crosby2009, rfc9162}.  
+  \item Der zusätzliche Aufwand bleibt bei realistischer Last (etwa 1.000 Sensoren mit einem Messwert pro Minute) unter 5\% Durchsatz oder Schreiblatenz.  
+  \item Die App kann selbst erfasste Protokolle beim Abschluss und Speichern direkt signieren. Dadurch ist zwischen Erfassung und Upload keine Manipulation möglich \citep{owaspmasvs}.
+\end{enumerate}
+\endgroup
+
+Diese Hypothesen werden in Kapitel 7 mit Messwerten und Angriffsmustern überprüft.
+
+\section{Aufbau der Arbeit}
+
+Kapitel 2 leitet in die Grundlagen ein: welche Dokumentationspflichten nach HACCP gibt es, die Sicherheitseigenschaften von LoRaWAN, Merkle-Trees und Hash-Verkettungen, sowie die digitale Signatur.
+Kapitel 3 zeigt ähnliche Ansätze, die sich insbesondere auf manipulationssichere Abspeicherung von Daten und Sicherheitsanalysen von LoRaWAN beziehen.
+Kapitel 4 betrachtet die möglichen Bedrohungen und Akteure auf der Datenkette nach der STRIDE Methode und wie Rechte und Vertrauensgrenzen definiert sind \cite{shostack2014}
+Kapitel 5 entwickelt auf der Grundlage des Bedrohungsmodells ein Konzept der Umsetzung und definiert, wo Daten verkettet, verifiziert und signiert werden müssen.
+Kapitel 6 ist die Umsetzung des Konzeptes auf einen Minimum Viable Product bzw. Prototypen.
+Kapitel 7 überprüft die Hypothesen und evaluiert den Prototypen gegen ein Baseline Produkt ohne Schutzmechanismen mithilfe von Messungen und der Bedrohungsmodellierung
+Kapitel 8 diskutiert den Ansatz und dessen Grenzen und gibt weiterführende Arbeiten für eine erweiterte Sicherheit an.
+
+\section{KI Nutzung}
+
+In dieser Arbeit wurden Technologien der künstlichen Intelligenz unterstützend eingesetzt.
+Die Nutzung umfasste die sprachliche Überarbeitung eigener Texte, sie wurde nicht für Quellen Recherche, den Programmierteil und Auswertungen der Messungen verwendet.
+
+Für die Rechtschreib- und Grammatikkorrektur wurde das Sprachmodell Opus 5.5 der amerikanischen Firma Anthropic, PBC verwendet.
