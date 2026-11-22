@@ -15,14 +15,14 @@
 \ProcessOptions\relax
 
 % --- bht vorlagen -----------------------------------------------------
-\LoadClass[11pt,a4paper,oneside]{book}
-\RequirePackage{float}
-\RequirePackage[\ewp@bhtmodus]{bhtThesis}
-\RequirePackage{xspace}
-\AtBeginDocument{\pagestyle{fancy}}
+\ifewp@thesis
+  \LoadClass[11pt,a4paper,oneside]{book}
+  \RequirePackage{float}
+  \RequirePackage[\ewp@bhtmodus]{bhtThesis}
+  \RequirePackage{xspace}
+  \AtBeginDocument{\pagestyle{fancy}}
 \else
-\LoadClass[11pt,a4paper,parskip=half,headsepline,toc=bibliography]{scrartcl}
-
+  \LoadClass[11pt,a4paper,parskip=half,headsepline,toc=bibliography]{scrartcl}
 % --- font -----------------------------------------------------
 \RequirePackage[T1]{fontenc}
 \RequirePackage{lmodern} % Basis für serifenlose Schrift, Code und Formeln
