@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph Input["Input: nicht vertrauenswürdig"]
+        Sensor[Sensor]
+        App[App]
+    end
+    subgraph Plattform["Plattform: nicht vertrauenswürdig"]
+        GW(Gateway) --> SS(Sensor Server) --> ING(Ingestion)
+        ING --> DB[(DB)]
+        ING --> LT[(Log Tree)]
+    end
+    subgraph Pruefung["Prüfung: vertrauenswürdig"]
+        VER(Externer Verifier) --> PR[Prüfende]
+    end
+    Sensor -- LoRa --> GW
+    App --> ING
+    LT --> VER

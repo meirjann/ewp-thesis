@@ -1,0 +1,6 @@
+flowchart LR
+    A1[Mitarbeitende] -- "Fehler verstecken" --> T1("Sensor / App")
+    A2[Kundenverwaltung] -- "Überschreitungen verstecken" --> T2("Webportal / Grenzwerte")
+    A3[Plattformbetreiber] -- "Kunden decken, eigene Fehler verstecken" --> T3[("Server / DB")]
+    A4[Kompromittierter Server] -- "Manipulation / DoS" --> T3
+    A5[Dritte] -- "Sabotage / DoS" --> T4("LoRa / Internet")

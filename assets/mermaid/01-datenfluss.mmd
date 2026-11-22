@@ -1,0 +1,14 @@
+flowchart LR
+    Sensor[Sensor] -- LoRa --> GW(Gateway)
+    GW --> SS(Sensor Server)
+    SS --> ING(Ingestion)
+    App[App] --> ING
+    ING --> DB[(DB Sensorwerte)]
+    ING --> LOG(Logging)
+    LOG --> LT[(Log Tree)]
+    KS[(Keystore)] --> LOG
+    DB -- A --> RE(Rule Engine)
+    DB -- B --> WP(Webportal)
+    WP --> Admin[Administratoren]
+    LT --> VER(Externer Verifier)
+    VER -- Report --> PR[Prüfende]
