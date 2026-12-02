@@ -1,0 +1,16 @@
+flowchart LR
+    Sensor[Sensor] -- "LoRa<br/>MIC + AppSKey" --> GW(Gateway)
+    GW --> SS("Sensor Server<br/>DevEUI-Prüfung<br>Signaturprüfung")
+    SS --> ING("Ingestion<br/>Signaturprüfung,<br/>Duplikatprüfung")
+    App["App<br/>Signatur bei Erfassung"] -- "signierter Eintrag" --> ING
+    AKS[(Secure Enclave /<br/>Android Keystore)] --> App
+    ING -- "nur INSERT" --> DB[(DB Sensorwerte)]
+    ING --> LOG("Logging<br/>Hash anhängen")
+    LOG --> LT[(Log Tree<br/>append-only)]
+    KS[(Keystore<br/>HSM / KMS)] -- "signiert STH" --> LOG
+    DB --> RE("Rule Engine<br/>Grenzwerte, Lücken")
+    DB --> WP(Webportal)
+    WP --> Admin[Administratoren]
+    LT -- "STH + Proofs" --> VER(Verifier)
+    DB -- "Text" --> VER
+    VER -- Report --> PR[Prüfende]

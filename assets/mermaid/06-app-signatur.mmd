@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor MA as Mitarbeitende
+    participant app
+    participant KS as Secure Enclave / Keystore
+    participant Q as Lokale Warteschlange
+    participant ing as Ingestion
+    participant log as Logging / Log Tree
+
+    MA->>app: Checkliste ausfüllen und abschließen
+    app->>app: Eintrag mit Zeitstempel, Sequenznummer, Mitarbeiter-ID
+    app->>KS: Signatur anfordern
+    KS-->>MA: PIN / Biometrie
+    MA-->>KS: Freigabe
+    KS-->>app: Signatur über Eintrag
+    app->>Q: signierten Eintrag speichern
+    Note over app,Q: offline möglich, Eintrag bleibt unverändert
+    Q->>ing: Upload (TLS)
+    ing->>ing: Signatur, Geräteschlüssel und Sequenznummer prüfen
+    alt Signatur gültig
+        ing->>log: Hash des Eintrags anhängen
+        log-->>ing: Index im log
+        ing-->>app: Bestätigung
+    else Signatur ungültig
+        ing-->>app: Ablehnung
+    end

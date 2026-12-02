@@ -9,7 +9,7 @@ flowchart LR
         ING --> LT[(Log Tree)]
     end
     subgraph Pruefung["Prüfung: vertrauenswürdig"]
-        VER(Externer Verifier) --> PR[Prüfende]
+        VER(Validator) --> PR[Prüfende]
     end
     Sensor -- LoRa --> GW
     App --> ING

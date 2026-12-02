@@ -1,0 +1,27 @@
+flowchart TB
+    PREV["STH Epoche 2026-10<br/>(final)"] -- "Root der Vorepoche" --> STH
+    KS[(Keystore)] -- signiert --> STH["Signed Tree Head<br/>Epoche 2026-11<br/>Größe n, Root-Hash, Zeit"]
+    ROOT["Epoch-Root"] --> STH
+    subgraph LT["Log Tree Epoche 2026-11 (nur Hashes)"]
+        ROOT --- H12["H(1,2)"]
+        ROOT --- H34["H(3,4)"]
+        H12 --- B1["Block-Root<br/>Kunde A, 10:00"]
+        H12 --- B2["Block-Root<br/>Kunde B, 10:00"]
+        H34 --- B3["Block-Root<br/>Kunde A, 10:01"]
+        H34 --- B4["Block-Root<br/>Kunde B, 10:01"]
+    end
+    subgraph BT["Block Kunde A, 10:00"]
+        B1 --- HS1["H(Sensor 1)"]
+        B1 --- HS2["H(Sensor 2)"]
+        B1 --- HSN["H(Sensor ...)"]
+    end
+    subgraph DB["DB Sensorwerte (Klartext)"]
+        W1[Wert Sensor 1]
+        W2[Wert Sensor 2]
+        WN[Wert Sensor ...]
+    end
+    HS1 -.- W1
+    HS2 -.- W2
+    HSN -.- WN
+    STH -- "STH +<br/>Inclusion / Consistency Proof" --> VER(Verifier)
+    VER -- "Report" --> PR["Prüfende<br/>speichern letzten STH"]
