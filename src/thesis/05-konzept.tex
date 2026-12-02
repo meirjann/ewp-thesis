@@ -1,20 +1,20 @@
 \chapter{Konzept}
 \label{ch:konzept}
 
-Dieses Kapitel betrachtet die möglichen Verteidigungsstrategien gegen die Bredrohungen aus Kapitle \ref{ch:bedrohungsmodell}.
-Die Bedrohungen werden in drei Module zugeordnet. Die Architektur der Plattform befasst sich mit dem Grundaufbau der gesamten Software (Abschnitt: \ref{sec:architektur}).
-Die Signatur in der App, wie die Daten vertrauenswürdig in die Plattform kommen (Abschnitt: \ref{sec:app-signatur}). Und das Modul des Log Trees, wie die Daten verifizierbar abgespeichert werden (Abschnitt: \ref{sec:log-tree}).
+Dieses Kapitel betrachtet die möglichen Verteidigungsstrategien gegen die Bedrohungen aus Kapitel~\ref{ch:bedrohungsmodell}.
+Die Bedrohungen werden dazu drei Modulen zugeordnet. Die Architektur der Plattform befasst sich mit dem Grundaufbau der gesamten Software (Abschnitt~\ref{sec:architektur}).
+Die Signatur in der App beschreibt, wie die Daten vertrauenswürdig in die Plattform gelangen (Abschnitt~\ref{sec:app-signatur}). Das Modul des Log Trees zeigt, wie die Daten verifizierbar abgespeichert werden (Abschnitt~\ref{sec:log-tree}).
 
-Am Ende werden alle Gegenmaßnahmen (Abschnitt: \ref{sec:gegenmassnahmen}) und ihre Referenz zur Bedrohungsanalyse in einer Tabelle zusammengefasst.
+Abschließend werden alle Gegenmaßnahmen und ihr Bezug zur Bedrohungsanalyse in einer Tabelle zusammengefasst (Abschnitt~\ref{sec:gegenmassnahmen}).
 
 
 \section{Schutzarchitektur der Plattform}
 \label{sec:architektur}
 
-Dieser Abschnitt befasst sich mit der Übersicht der verschiedenen Schutzfaktoren gegenüber der Bedrohungsvektoren. Es wird auch darauf eingegangen, an welcher Stelle im Datenfluss signiert und geprüft werden muss, um die Nachweisbarkeit zu behalten.
-Dabei ist auch die Verkettung der einzelnen Daten im Log Tree sehr wichtig, damit die Integrität nicht verloren geht.
+Dieser Abschnitt gibt einen Überblick über die verschiedenen Schutzmaßnahmen gegenüber den Bedrohungsvektoren. Dabei wird auch darauf eingegangen, an welcher Stelle im Datenfluss signiert und geprüft werden muss, um die Nachweisbarkeit zu erhalten.
+Wesentlich ist dabei die Verkettung der einzelnen Daten im Log Tree, damit die Integrität nicht verloren geht.
 
-Des Weiteren befasst der Abschmitt sich mit den Schutzmaßnahmen auf der Transportschicht (REFERENZ ZU ISO/OSI MODELL IN BIBTEX EINFÜGEN).
+Des Weiteren befasst sich der Abschnitt mit den Schutzmaßnahmen auf der Transportschicht, der vierten Schicht des ISO/OSI-Referenzmodells \cite{iso7498}.
 
 
 \begin{figure}[htbp]
@@ -25,93 +25,99 @@ Des Weiteren befasst der Abschmitt sich mit den Schutzmaßnahmen auf der Transpo
 \end{figure}
 
 Ein Messpunkt aus einem LoRaWAN Sensor wird über das Gateway an den Sensor Server übermittelt. Zunächst werden die rohen Sensordaten im Sensor mittels des im Vorfeld ausgehandelten AppSKeys verschlüsselt.
-Diese verschlüsselten Daten werden in ein (oder mehrere) Frames geteilt, die jeweils als Präfix die DevAddr, eine eindeutige Geräte ID des Sensors während der aktiven Session im Netzwerk, und ein Frame Counter (FCnt) haben.
+Diese verschlüsselten Daten werden in ein Frame gepackt, dessen Header die DevAddr (eine eindeutige Geräte Identifikation des Sensors während der aktiven Session im Netzwerk) und einen Frame Counter (FCnt) enthält.
 
-Mithilfe des Network Session Keys (NwkSKey) werden die Frames gesichert und ein vier Byte langer Message Integrity Code (MIC) generiert. Dieser MIC wird an das Paket hinten angehangen.
+Mithilfe des Network Session Keys (NwkSKey, in LoRaWAN 1.1 auf mehrere Integritätsschlüssel aufgeteilt) wird über Header und verschlüsselte Nutzdaten ein vier Byte langer Message Integrity Code (MIC) berechnet. Dieser MIC wird an das Ende des Pakets angehängt \cite{lorawan11}.
 Das fertige Paket wird anschließend über den LoRa Funkstandard versendet.
 
 Das Gateway dient als Medienwandler und leitet die Pakete unverändert an den Sensor Server weiter.
 
-Im Sensor Server findet bei jeder Join Request des Sensors eine DevEUI-Prüfung statt. Die DevEUI ist eine 64bit weltweit eineindeutige Identifikation eines Sensors, diese wird nur beim Join Request mitgesendet und danach die kleinere 32bit DevAddr.
-Somit dient der Sensor Server als Firewall für das System nach außen und lässt nur Pakete von bekannten, vertrauten Sensoren zur Ingestion durch.
+Im Sensor Server findet bei jedem Join Request des Sensors eine DevEUI-Prüfung statt. Die DevEUI ist eine 64 Bit lange, weltweit eindeutige Kennung eines Sensors. Sie wird nur beim Join Request mitgesendet, danach wird die kürzere, 32 Bit lange DevAddr verwendet \cite{lorawan11}.
+Zusätzlich prüft der Sensor Server den MIC jedes Pakets und leitet nur Pakete mit gültigem MIC weiter.
+Somit dient der Sensor Server als Firewall für das System nach außen und lässt nur Pakete von bekannten, vertrauenswürdigen Sensoren zur Ingestion durch.
 
-Der Sensor Server überprüft auch jedes Paket mit gültigem MIC und leitet nur korrekt signierte Pakete weiter.
+Von der mobilen App gelangen Messpunkte und Checklisten über einen REST-API-Endpoint direkt zur Ingestion. Dazu wird bei der Anmeldung ein Signaturschlüssel für die App Session und den oder die Benutzer:in im sicheren Speicher des Endgeräts erzeugt und abgelegt, der Secure Enclave bei Apple iPhones oder dem Android Keystore \cite{applesecurity, androidkeystore}. Der zugehörige öffentliche Schlüssel wird auf der Plattform registriert.
+Wird ein Datum in der App erfasst, wird es mit diesem Schlüssel signiert und anschließend an die Ingestion übermittelt, die die Signatur überprüft (Abschnitt~\ref{sec:app-signatur}).
 
-Von der mobilen App treffen Messpunkte und Checklisten über einen REST API Endpoint direkt auf die Ingestion. Dabei werden im Vorfeld, bei Anmeldung im sicheren Endgerätespeicher, der Secure Enclave bei Apple iPhones oder dem Android Keystore die Signaturschlüssel für die App Session und den Benutzenden abgelegt.
-Wenn ein Datum in der App erfasst wird, wird dieses mit dem Key signiert und anschließend an die Ingestion übermittelt. Dort wird das Datum überprüft.
+Die Ingestion prüft alle eingehenden Daten auf Duplikate. Dazu wird aus der Geräte-ID, dem Frame Counter beziehungsweise der Sequenznummer und dem Wert ein Hash gebildet. Der Zeitstempel des Servers fließt nicht ein, da er sich bei einem erneut eingespielten Paket unterscheiden würde.
+Ein Replay-Angriff würde einen identischen Datensatz und damit einen bereits bekannten Hash erzeugen, weshalb der Datensatz abgelehnt wird.
 
-Die Ingestion überprüft alle einfließende Daten nach Duplikaten.
-
-Aus der Ingestion fließen die Sensorwerte über zwei Wege weiter. Die erste Kopie wird nur via Inserts, an die Datenbank für Sensorwerte angehangen, somit kann auf dem Weg kein Datum verändert oder gelöscht werden.
-Von dort werden die Daten über das Webportal an die Administatoren weitergeleitet. Auch die Rule Engine arbeitet lesend mit den Daten, um ein Alarming und andere Aktionen auszulösen, wenn gewisse Schwellwerte überschritten wurden oder Lücken vorhandend sind.
+Aus der Ingestion fließen die Sensorwerte über zwei Wege weiter. Die erste Kopie wird ausschließlich per INSERT an die Datenbank für Sensorwerte angehängt. Auf diesem Weg kann somit kein Datum verändert oder gelöscht werden.
+Von dort werden die Daten im Webportal für die Administratoren bereitgestellt. Die Rule Engine greift ebenfalls nur lesend auf die Daten zu und löst ein Alarming oder andere Aktionen aus, wenn Schwellwerte überschritten werden oder Lücken vorhanden sind.
 
 Im Server Keystore, einem Hardware Security Module (HSM) oder Cloud Key Management System (KMS), wird der private Signaturschlüssel des Logging-Moduls abgespeichert.
-Für jeden neuen Datensatz wird ein Hash gebildet und zusammen mit einem Verweis auf den Datensatz als Blatt an den Log Tree angehangen. Aus dem neuen Wurzel-Hash, der Größe des Baums und einem Zeitstempel entsteht der Signed Tree Head (STH), der mit dem privaten Schlüssel im HSM bzw. KMS signiert wird.
+Über den zweiten Weg wird für jeden neuen Datensatz ein Hash gebildet und, zu Blöcken zusammengefasst (Abschnitt~\ref{sec:speichernutzung}), als Blatt an den Log Tree angehängt. In festen Intervallen entsteht aus dem aktuellen Wurzel-Hash, der Größe des Baums und einem Zeitstempel der Signed Tree Head (STH), der mit dem privaten Schlüssel im HSM bzw. KMS signiert wird \cite{rfc9162}.
 Die einzelnen Blätter sind damit nicht selbst signiert, sondern über den signierten STH abgesichert. Ein Verifier kann später mithilfe der reinen Sensorwerte aus der Datenbank prüfen, ob jeder Datensatz im Log Tree enthalten ist und ob der Baum seit dem letzten bekannten STH nur erweitert wurde.
-
-Der Validierer erstellt einen lesbaren Report für eine:n mögliche:n Prüfer:in.
+Daraus erstellt der Verifier einen lesbaren Report für Prüfende. Der Aufbau des Log Trees wird in Abschnitt~\ref{sec:log-tree} genauer betrachtet.
 
 \subsection{Sensor und Funkstrecke}
 \label{sec:sensor-und-funkstrecke}
 
 Die Sensoren werden ausschließlich über Over-the-Air Activation (OTAA) nach LoRaWAN 1.1 in das Netz aufgenommen. Eine Activation by Personalization (ABP) mit fest hinterlegten Session Keys wird nicht verwendet.
-Damit sind die in Abschnitt~\ref{sec:lorawan-schwaechen} beschriebenen Schwächen, wie das Wiederholen eines Join Requests oder das Zurücksetzen des Frame Counters nach einem Neustart, ausgeschlossen.
+Damit sind die in Abschnitt~\ref{sec:lorawan-schwaechen} beschriebenen Schwächen, wie das Wiederholen eines Join Requests oder das Zurücksetzen des Frame Counters nach einem Neustart, ausgeschlossen \cite{yang2018, butun2019}.
 
-Jeder Sensor erhält beim Provisioning einen eigenen AppKey, der im Sensor Server verwaltet wird. Wird ein Sensor physisch ausgelesen oder manipuliert, ist nur dieser eine Sensor betroffen und nicht alle Sensoren eines Kunden.
-Im Sensor Server ist jede DevEUI fest einem Kunden zugeordnet, durch eine externe Schnittstelle kann diese Zuordnung auch im Plattform Backend geschehen. Somit kann auch ein fremder Sensor keine Werte in die Daten eines Kunden senden.
+Jeder Sensor erhält beim Provisioning eigene Root Keys (AppKey und NwkKey), die im Join Server des Sensor Servers verwaltet werden. Wird ein Sensor physisch ausgelesen oder manipuliert, ist nur dieser eine Sensor betroffen und nicht alle Sensoren eines Kunden.
+Das sichere Hinterlegen der Root Keys auf dem Sensor sowie die physische Sicherheit des Sensors selbst werden in dieser Arbeit nicht betrachtet (Annahme 1).
 
-Der Frame Counter wird bei jedem Paket hochgezählt. Der Sensor Server verwirft Pakete, dessen FCnt nicht größer als der zuletzt empfangene ist.
-Ein aufgezeichnetes Paket kann somit über einen Replay Angriff nicht erneut eingespielt werden.
+Im Sensor Server ist jede DevEUI fest einem Kunden zugeordnet. Über eine externe Schnittstelle kann diese Zuordnung auch im Plattform-Backend erfolgen. Somit kann ein fremder Sensor keine Werte in die Daten eines Kunden einspielen.
+
+Der Frame Counter wird bei jedem Paket hochgezählt. Der Sensor Server verwirft Pakete, deren FCnt nicht größer als der zuletzt empfangene ist.
+Ein aufgezeichnetes Paket kann somit über einen Replay-Angriff nicht erneut eingespielt werden \cite{lorawan11}.
 
 Das Gateway liegt beim Kunden und gilt als nicht vertrauenswürdig.
 Durch den MIC kann es Pakete zwar nicht unbemerkt verändern oder fälschen, es kann sie aber verwerfen oder verzögern.
-Diese Lücken werden über den Frame Counter und die erwarteten Messintervalle erkannt (Abschnitt~\ref{sec:verfuegbarkeit}) und über die Rule-Engine ausgewertet.
-Dabei wird nicht nur ein böswilliger Eingriff sondern ein Fehler im Gateway selbst identifiziert.
+Diese Lücken werden über den Frame Counter und die erwarteten Messintervalle erkannt (Abschnitt~\ref{sec:verfuegbarkeit}).
+Dabei wird nicht nur ein böswilliger Eingriff, sondern auch ein technischer Fehler des Gateways erkannt.
 
 Der Schutz durch LoRaWAN endet im Application Server, der Teil des Sensor Servers ist. In diesem werden die Nutzdaten entschlüsselt und liegen im Klartext vor.
 Ab dem Output des Application Servers werden die Messwerte über einen mit TLS gesicherten Weg an die Ingestion übertragen. Anschließend übernimmt der Log Tree die Absicherung (Abbildung~\ref{fig:architektur}).
 Dass der Sensor Server dazwischen nicht manipuliert wird, ist durch Annahme 5 abgedeckt.
 
-Das sichere Hinterlegen der Root Keys auf dem Sensor sowie die physische Sicherheit des Sensors selbst werden in dieser Arbeit nicht betrachtet (Annahme 1).
 Daraus folgt auch eine Grenze des Konzeptes:
-Die Messwerte sind nicht Ende-zu-Ende ab dem Sensor signiert. Die Signatur wird im Applikationsserver unterbrochen und mit einer neuen Signatur ersetzt. Eine direkte Signatur im Sensor wird in Kapitel~\ref{ch:diskussion} als Future Work betrachtet.
+Die Messwerte sind nicht Ende-zu-Ende ab dem Sensor abgesichert. Eine direkte Signatur im Sensor wird in Kapitel~\ref{ch:diskussion} als Future Work betrachtet.
 
 \subsection{Verfügbarkeit}
 \label{sec:verfuegbarkeit}
 
 Die Verfügbarkeit der Plattform kann über verschiedene Wege beeinträchtigt werden.
-Darunter fällt ein Denial of Service von Dritten. Dieses kann kaum verhindert werden, da die Endpoints öffentlich im Netzwerk liegen und somit ein Distributed Denial of Service (DDoS) stattfinden kann.
-Dieser kann nur frühzeitig erkannt werden, durch viele Duplikate oder Unbekannte Anfragen. Auch Lücken können geschlossen werden, die mit einer Anfrage eine hohe Serverauslastung ermöglichen.
-Gegen ein Jamming im LoRa Netz kann lokal nichts getan werden, wenn ein Angreifer übermäßig das LoRa Netz überfordert können echte Sensorwerte untergehen und vom Gateway nicht erfasst werden.
+Darunter fällt ein Denial of Service (DoS) durch Dritte. Dieser lässt sich kaum verhindern, da die Endpoints öffentlich erreichbar sind und somit auch ein Distributed Denial of Service (DDoS) möglich ist.
+Ein solcher Angriff kann jedoch frühzeitig erkannt werden, etwa an einer hohen Zahl von Duplikaten oder unbekannten Anfragen. Zusätzlich können Schwachstellen geschlossen werden, bei denen bereits eine einzelne Anfrage eine hohe Serverauslastung verursacht.
+Gegen Spamming der Endpoints kann ein Rate-Limiting auf IP- bzw. TCP-Ebene eingesetzt werden. Störende Quellen können so schnell blockiert werden.
 
-Lücken können erkannt werden, in dem der Frame Counter der Sensoren (FCnt) nicht lückenlos einfließt oder die Messintervalle unregelmäßig sind. Daraus kann die Rule Engine ein Alarming anschlagen.
+Gegen Jamming im LoRa-Funknetz hilft diese Maßnahme nicht, auf der Plattform kann dagegen nichts unternommen werden. Überlastet ein Angreifer das Funknetz gezielt, können echte Sensorwerte untergehen und werden vom Gateway nicht empfangen \cite{butun2019}.
+Solche Lücken werden erkannt, indem geprüft wird, ob der Frame Counter (FCnt) der Sensoren lückenlos fortläuft und die Messintervalle regelmäßig sind. Daraus kann die Rule Engine ein Alarming auslösen.
 
-Die Verfügbarkeit kann mithilfe eines Heartbeats pro Sensor und Gateway überprüft werden, damit diese nicht in der Stille verschwinden.
-
-Gegen Jamming oder Spamming kann ein Rate-Limiting auf IP/TCP Layer stattfinden. Somit können störende Quellen schnell geblockt werden.
+Zusätzlich kann die Verfügbarkeit mithilfe eines Heartbeats pro Sensor und Gateway überprüft werden, damit ein Ausfall nicht unbemerkt bleibt.
 
 \subsection{Zugriff und Rechte}
 \label{sec:zugriff-und-rechte}
 
-Gegen Spoofing und gestohlene Portal Logins wird eine Mehrfaktorauthentifizierung für Administratoren und Betreiber verpflichtend.
-Dadurch können verlorene Passwörter und Konten nicht übernommen werden.
+Gegen Spoofing und gestohlene Portal-Logins ist eine Mehrfaktorauthentifizierung (MFA) für Administratoren und Betreiber verpflichtend \cite{nist80063b4}.
+Ein verlorenes oder abgegriffenes Passwort reicht damit allein nicht aus, um ein Konto zu übernehmen.
 
-Die Module der Plattform werden untereinander durch das Least Privilege Prinzip verknüpft. So kann beispielsweise die Ingestion nur Daten anhängen, kein Update oder Delete auf der Datenbank ausführen.
-Für den Log Tree gilt das gleiche Prinzip, das Logging-Modul darf nur neue Blätter anhängen. Bestehende Blätter können über die Datenbankrolle weder geändert noch gelöscht werden.
+Die Module der Plattform sind nach dem Least-Privilege-Prinzip miteinander verbunden \cite{saltzer1975}. So kann die Ingestion beispielsweise nur Daten anhängen, aber kein UPDATE oder DELETE auf der Datenbank ausführen.
+Für den Log Tree gilt dasselbe Prinzip: Das Logging-Modul darf nur neue Blätter anhängen. Bestehende Blätter können über die Datenbankrolle weder geändert noch gelöscht werden.
 
-Des Weiteren werden getrennte Datenbank-Rollen verwendet, damit nicht auf den Code der Module vertraut wird, sondern der Rolebacked Access (RBAC) des Datenbanksystems.
+Des Weiteren werden getrennte Datenbankrollen verwendet, damit die Rechte nicht vom Code der Module abhängen, sondern über die rollenbasierte Zugriffskontrolle (Role-Based Access Control, RBAC) des Datenbanksystems durchgesetzt werden \cite{sandhu1996}.
 
-Für Mandantentrennung wird unter anderem über eine Row-Level Security vom Postgres System geregelt. Somit, kann hat ein Kunde niemals Zugriff auf andere Kund:innen Daten.
+Die Mandantentrennung wird unter anderem über Row-Level Security (RLS) in PostgreSQL geregelt \cite{postgresrls}. Somit hat ein Kunde keinen Zugriff auf die Daten anderer Kund:innen.
 
-Im Generellen ist das Gesamtsystem auf Datenminimierung aufgebaut und speichert nur die notwendigsten Informationen, nach gesetzlichen Fristen.
+\subsection{Vertraulichkeit und Datenschutz}
+\label{sec:vertraulichkeit-datenschutz}
 
-Die Vertraulichkeit zwischen Modulen im Internet und vor allem beim Eingang wird über TLS gewährleistet.
-Zusätzlich werden die Datenbank und die Backups verschlüsselt auf den Datenträgern abgelegt. Bei einem Diebstahl der Datenträger oder einem Zugriff auf die Backups können somit keine Messwerte oder Checklisten im Klartext gelesen werden.
+Die Vertraulichkeit der Kommunikation zwischen den Modulen, vor allem an den öffentlichen Eingängen der Plattform, wird über TLS in der Version 1.3 gewährleistet \cite{rfc9846}.
+Zusätzlich werden die Datenbank und die Backups verschlüsselt auf den Datenträgern abgelegt, die Schlüssel dafür liegen getrennt im KMS. Bei einem Diebstahl der Datenträger oder einem Zugriff auf die Backups können somit keine Messwerte oder Checklisten im Klartext gelesen werden.
+
+Grundsätzlich ist das Gesamtsystem nach Art.~5 Abs.~1 lit.~c DSGVO auf Datenminimierung ausgelegt und speichert nur die notwendigen Informationen für die Dauer der gesetzlichen Fristen \cite{dsgvo2016}.
+
+Eine weitere, schwächere Anforderung ist die Pseudonymisierung der Daten von Mitarbeitenden. In der Datenbank und im Log Tree werden an keiner Stelle direkt personenbezogene Daten gespeichert, sondern nur eine pseudonymisierte Benutzer:innen-ID im Sinne von Art.~4 Nr.~5 DSGVO \cite{dsgvo2016}.
+Die Zuordnung der ID zu einer Person wird getrennt gespeichert. Bei einem Datenleck der Messdaten können die Einträge somit nicht direkt einer Person zugeordnet werden.
+Über diese Trennung wird auch das Löschen personenbezogener Daten umgesetzt (Abschnitt~\ref{sec:zeit-datenschutz}).
 
 \section{Signatur in der App}
 \label{sec:app-signatur}
 
-Hier wird betrachtet, wie die Dateneingabe über die App technisch verläuft.
+Dieser Abschnitt betrachtet, wie die Dateneingabe über die App technisch abläuft.
 
 \begin{figure}[htbp]
   \centering
@@ -120,42 +126,37 @@ Hier wird betrachtet, wie die Dateneingabe über die App technisch verläuft.
   \label{fig:app-signatur}
 \end{figure}
 
-Im ersten Schritt ist in Abbildung \ref{fig:app-signatur} zu erkennen, dass der oder die Mitarbeitende eine Checkliste, in Form eines Formulares ausfüllt. Dieses Formular wird anschließend in der App mit Metadaten (Zeitstempel, Mitarbeiter:in ID und Sequenznummer) ergänzt.
-Anschließend signiert die App mit einem Privaten Key, der in im Android Keystore oder der Apple Secure Enclave liegt dieses Formular.
-Hiermit ist die Originalität und der oder die Autor:in bestätigt.
+In Abbildung~\ref{fig:app-signatur} ist zu erkennen, dass im ersten Schritt der oder die Mitarbeitende eine Checkliste in Form eines Formulars ausfüllt. Dieses Formular wird anschließend in der App mit Metadaten (Zeitstempel, Mitarbeitenden-ID und Sequenznummer) ergänzt.
+Anschließend signiert die App dieses Formular mit einem privaten Schlüssel, der im Android Keystore oder in der Apple Secure Enclave liegt.
+Hiermit sind die Echtheit des Formulars und der oder die Autor:in belegt.
 
-Der Key kann aus dem sicheren Speicher nur mittels des Passcodes oder Biometrie abgerufen werden, somit wird auch der oder die richtige Benutzer:in identifiziert und Hardware mäßig authentifiziert.
+Der Schlüssel verlässt den sicheren Speicher nie und kann nur nach Eingabe des Passcodes oder über Biometrie für eine Signatur verwendet werden \cite{applesecureenclave, androidkeystore}. Somit wird auch der oder die richtige Benutzer:in identifiziert und hardwaregestützt authentifiziert.
+Da der Schlüssel an das Gerät und die angemeldete Person gebunden ist, kann ein:e Mitarbeiter:in eine signierte Checkliste im Nachhinein nicht abstreiten. Somit ist die Nichtabstreitbarkeit gewährleistet.
 
-Der signierte Eintrag wird in einer lokalen Warteschlange angehangen und wartet auf ein Uploadfenster. Somit ist auch eine sichere Offline-Nutzung der App ermöglicht.
+Der signierte Eintrag wird an eine lokale Warteschlange angehängt und wartet dort auf ein Uploadfenster. Damit ist auch eine sichere Offline-Nutzung der App möglich.
 Sobald das Gerät online ist, wird über TLS das Formular sicher an die Ingestion hochgeladen.
 
-In der Ingestion, wird die Sequenznummer auf Duplikate und Lücken zur vorausgegangenen Zahl geprüft. Die Signatur und der Geräteschlüssel werden ebenfalls überprüft und damit der oder die Nutzer:in identifiziert.
-Wenn die Signatur oder andere Prüfung ungültig ist, wird ein Ablehnungsfeedback an die App gesendet, damit die oder der Benutzer:in ein Feedback bekommt.
+In der Ingestion wird die Sequenznummer auf Duplikate und auf Lücken zur vorherigen Nummer geprüft. Die Signatur wird mit dem registrierten öffentlichen Schlüssel geprüft und dabei kontrolliert, ob dieser noch gültig ist. Damit wird auch der oder die Nutzer:in identifiziert.
+Schlägt die Signaturprüfung oder eine andere Prüfung fehl, wird eine Ablehnung an die App gesendet, damit der oder die Benutzer:in darüber informiert wird.
+Ist die Signatur gültig, erhält die App eine Bestätigung und der Eintrag wird wie die Messwerte der LoRa-Sensoren gehasht und abgespeichert.
 
-Wenn die Signatur gültig ist, wird ebenfalls ein Feedback an die App gesendet und der Eintrag, wie bei Messwerten von LoRa Sensoren gehasht und abgespeichert.
+Damit ist auch die Lücke für Manipulationen zwischen Erfassung und Upload der Daten geschlossen. These iii wird dadurch konzeptionell gestützt, die Überprüfung erfolgt in Kapitel~\ref{ch:evaluation}.
 
-Damit ist auch die Lücke der Manipulation zwischen Erfassung und Upload der Daten geschlossen und somit auch die These iii by design bestätigt.
+Bei der Offline-Nutzung besteht das Problem der Rückdatierung über die Zeiteinstellungen des Smartphones. Diese Lücke wird eingeschränkt, indem die Erfassungs- und Sendezeit der App mit der Serverzeit auf Plausibilität geprüft werden. Die Erfassungszeit darf nicht nach der Sendezeit liegen und muss zur Reihenfolge der Sequenznummern passen. Zusätzlich kann die App ihre Uhr bei bestehender Verbindung über einen externen NTP-Dienst abgleichen \cite{rfc5905}.
+Ganz ausschließen lässt sich eine Rückdatierung offline nicht, da die Zeit vor dem Upload nur vom Gerät stammt.
+Über die Sequenznummern der Checklisten und eine Nonce (eine einmalig generierte Zufallszeichenkette) beim Senden ist auch kein Replay-Angriff möglich, da jede Nummer pro App und somit pro Gerät nur einmal vorkommen kann.
 
-Weitere schwächere Anforderungen sind die Pseudonymisierung der Mitarbeiter:innen Daten. In der Datenbank und im Log Tree werden an keiner Stelle direkt personenbezogene Daten gespeichert, sondern nur eine pseudonymisierte Benutzer:innen-ID.
-Damit kann beim Datenleck der Messdaten kein Personenbezogenes Datum gelesen werden.
-
-Bei der Offline Nutzung gibt es die Problematik der Rückdatierung durch Smartphone Einstellungen. Diese Lücke wird geschlossen, in dem die Formularzeit und absende Zeit der App mit der Server Zeit verglichen werden. Zusätzlich kann noch die offizielle NTP Zeit eines externen Dienstes genutzt werden.
-Über die Sequenznummern der Checklisten und eines Nonce (einmalig generierter, random String) beim Senden kann auch kein Replay Angriff stattfinden, da jede Nummer pro App und somit Gerät einmal vorkommen kann.
-
-Ein DoS der App ist nahezu unmöglich, da die App komplett offline nutzbar ist und es keinen direkten Kommunikationsweg von außen auf das Endgerät gibt. Sollte die Ingestion Stelle aktuell keine Daten annehmen können, durch einen Denial of Service dieser, sendet die App einfach später die Daten ab und nichts ist verloren gegeangen.
-
-Da der Schlüssel an das Gerät und die angemeldete Person gebunden ist und nur nach Passcode oder Biometrie verwendet werden kann, kann ein:e Mitarbeiter:in eine signierte Checkliste im Nachhinein nicht abstreiten. Somit ist die Nichtabstreitbarkeit gewährleistet.
+Ein DoS gegen die App ist nahezu ausgeschlossen, da sie vollständig offline nutzbar ist und es keinen direkten Kommunikationsweg von außen auf das Endgerät gibt. Kann die Ingestion durch einen Denial of Service vorübergehend keine Daten annehmen, sendet die App die Daten später ab, ohne dass Einträge verloren gehen.
 
 Geht ein Gerät verloren oder wird es gestohlen, wird der zugehörige Geräteschlüssel auf der Plattform widerrufen. Ab diesem Zeitpunkt lehnt die Ingestion alle Einträge mit diesem Schlüssel ab.
-Das gilt auch für Einträge aus der offline Warteschlange, die erst nach dem Widerruf hochgeladen werden, da der Zeitstempel der Erfassung vom Gerät stammt und nicht vertrauenswürdig ist.
-
-Der Widerruf an sich wird ebenfalls als Eintrag im Log Tree festgehalten (Abschnitt~\ref{sec:log-tree}). Damit bleibt nachvollziehbar, ab wann ein Schlüssel nicht mehr gültig war.
+Das gilt auch für Einträge aus der Offline-Warteschlange, die erst nach dem Widerruf hochgeladen werden, da der Zeitstempel der Erfassung vom Gerät stammt und nicht vertrauenswürdig ist.
+Der Widerruf an sich wird ebenfalls als Eintrag im Log Tree festgehalten (Abschnitt~\ref{sec:zusaetzliche-eintraege}). Damit bleibt nachvollziehbar, ab wann ein Schlüssel nicht mehr gültig war.
 
 \section{Log Tree und Prüfung}
 \label{sec:log-tree}
 
-Dieser Abschnitt betrachtet den Prozess des Log Trees im Detail. Besonderer Schwerpunkt ist wie der Log Tree Veränderungen, Löschungen und Umordnungen erkennbar macht. Auch manuell eingefügte Datensätze, die nicht aus der Ingestion stammen, werden erkannt.
-Hiermit wird auch These i geprüft.
+Dieser Abschnitt betrachtet den Prozess des Log Trees im Detail. Der Schwerpunkt liegt darauf, wie der Log Tree Veränderungen, Löschungen und Umordnungen erkennbar macht. Auch manuell eingefügte Datensätze, die nicht aus der Ingestion stammen, werden erkannt.
+Hiermit wird die Grundlage für die Prüfung von These i gelegt.
 
 \begin{figure}[htbp]
   \centering
@@ -167,94 +168,86 @@ Hiermit wird auch These i geprüft.
 \subsection{Erkennung von Manipulationen}
 \label{sec:erkennung-manipulationen}
 
-Der Log Tree ist ein Merkle Hash Tree, an den neue Blätter nur angehangen werden können durch das Append Only Design.
-Jedes Blatt enthält den Hash eines Datensatzes, jeder innere Knoten den Hash seiner beiden Kinder. Der Hash an der Wurzel des Baumes fasst somit den gesamten Baum zusammen.
+Der Log Tree ist ein Merkle Hash Tree \cite{merkle1987}, an den durch sein Append-only-Design neue Blätter ausschließlich angehängt werden können \cite{crosby2009}.
+Jedes Blatt enthält den Hash eines Datensatzes bzw. eines Blocks (Abschnitt~\ref{sec:speichernutzung}), jeder innere Knoten den Hash seiner beiden Kinder. Der Hash an der Wurzel des Baumes fasst somit den gesamten Baum zusammen.
 
 Sollte ein Datensatz im Nachhinein verändert werden, stimmt sein Hash nicht mehr mit dem Blatt überein.
-Wenn ein Datensatz gelöscht wird, gibt es ein Blatt ohne passenden Datensatz. Sollte die Reihenfolge verändert werden, gibt es keinen Pfad im Baum zum richtigen Hash für den verschobenen Datensatz, da das Blatt an der alten Stelle steht.
-Ist das Blatt verändert oder verschoben, stimmen die vorherigen Hashes nicht mehr überein. Und wenn ein Datensatz im Nachhinein nicht über die Ingestion eingefügt wurde, hat dieser Datensatz kein Blatt im Log Tree.
+Wenn ein Datensatz gelöscht wird, gibt es ein Blatt ohne passenden Datensatz. Sollte die Reihenfolge verändert werden, etwa über geänderte Zeitstempel oder Sequenznummern, ändert sich ebenfalls der Hash des Datensatzes. Die Position seines Blattes im Log Tree zeigt zudem weiterhin die ursprüngliche Reihenfolge.
+Wird stattdessen das Blatt selbst verändert oder verschoben, passen die darüberliegenden Hashes bis zur Wurzel nicht mehr zum signierten STH. Wird ein Datensatz nachträglich an der Ingestion vorbei eingefügt, besitzt er kein Blatt im Log Tree.
 
-Durch diese Szenarien entsteht im Verifier, der die Hashes im Log Tree mit den Datensätzen in der Datenbank vergleicht, eine Diskrepanz und Unterschiede werden erkennbar.
+In all diesen Szenarien entsteht im Verifier, der die Hashes im Log Tree mit den Datensätzen in der Datenbank vergleicht, eine Diskrepanz, durch die die Manipulation erkennbar wird.
+Fehlt ein größerer Teil der Datenbank, zeigt sich das an vielen Blättern ohne passenden Datensatz. Über Backups können anschließend die Datensätze oder der gesamte Baum wiederhergestellt werden.
+Da die Backups sowohl den Log Tree als auch die Datensätze enthalten, können sie ebenfalls mit dem Verifier oder gegen den noch vorhandenen Teil der Live-Datenbank geprüft werden.
 
-Ein gelöschter Teil in der Datenbank können somit erkannt werden, dass der Log Tree nicht mehr wohlgeformt ist oder es eine größere Diskrepanz zwischen Log Tree und Datensatz Datenbank gibt.
-Über Backups können anschließend Teile oder der gesamte Baum wiederhergestellt werden.
-
-Da die Backups den Log Tree sowie die Datensätze enthält kann dieses auch mit dem Verifier oder existierenden Teil der Live Datenbank geprüft werden.
-
-In der Ingestion werden Duplikate über den Hash eines Datensatzes erkannt. Ein Datensatz wird über den Wert, die Geräte-ID, den Zeitstempel und einem Frame Counter beziehungsweise der Sequenznummer erstellt.
-Ein Replay Angriff würde einen identischen Datensatz erzeugen und somit tritt eine Hash Collision auf und wird daher abgelehnt.
-
-Sollte die Ingestion kompromittiert sein, können gefälschte Werte und somit Blätter in den Log Tree geschrieben werden. Die Ingestion kann aber keine Werte im Nachhinein verändern oder löschen, ohne dass der Wurzel Hash vom Log Tree nicht mehr zu den signierten Tree Heads und Knoten passt.
-Durch Annahme 5 ist eine Fälschung bei Annahme ausgeschlossen.
+Sollte die Ingestion kompromittiert sein, können gefälschte Werte und somit Blätter in den Log Tree geschrieben werden. Die Ingestion kann aber keine Werte im Nachhinein verändern oder löschen, ohne dass der Wurzel-Hash des Log Trees von den bereits signierten Tree Heads abweicht.
+Eine mutwillige Fälschung durch den Betreiber ist durch Annahme 5 ausgeschlossen. Gegen eine Kompromittierung der Ingestion durch Dritte kann der Log Tree das Einschleusen neuer Werte nicht verhindern, sondern nur spätere Änderungen sichtbar machen.
+Bei Einträgen aus der App fällt eine Fälschung dennoch auf, da die Signatur der App mit dem Eintrag gespeichert wird und die Ingestion keine gültige Signatur erzeugen kann.
 
 \subsection{Signed Tree Heads und Prüfende}
 \label{sec:sth-pruefende}
 
-In Intervallen wird ein neuer Signed Tree Head erstellt. In diesem ist die Größe des Baumes, der Wurzel Hash und eine Timestamp gespeichert. Dieser STH wird im HSM beziehungsweise KMS signiert.
-Der dafür verwendete Signaturschlüssel kann nur vom Loggin-Modul verwendet werden und kein Administrator zugriff darauf.
+Der in Abschnitt~\ref{sec:architektur} beschriebene Signed Tree Head wird in festen Intervallen neu erstellt.
+Der dafür verwendete Signaturschlüssel kann nur vom Logging-Modul verwendet werden, kein Administrator hat Zugriff darauf.
 
-Da der STH bei Prüfungen, bzw automatisiert regelmäßig an Prüfende weitergeleitet und überprüft wird, kann immer garantiert werden, dass der neue erstellte Baum den alten Baum beinhaltet.
-Dies funktioniert nur, wenn die Plattform auch einen Consistency Proof in Form eines WAS IST DIE FORM DES PROOFS mitliefert.
+Da der STH bei Prüfungen bzw. automatisiert in regelmäßigen Abständen an Prüfende weitergeleitet wird und diese den zuletzt bekannten STH speichern, kann sichergestellt werden, dass der neu erstellte Baum den alten Baum enthält.
+Dies funktioniert nur, wenn die Plattform auch einen Consistency Proof mitliefert. Dieser besteht aus einer Liste von Knoten-Hashes, aus der sich sowohl der alte als auch der neue Wurzel-Hash berechnen lassen \cite[Abschnitt~2.1.4]{rfc9162}.
+Damit kann auch von extern erkannt werden, ob es einen Rollback auf ein Backup der Datenbank gab, und es können entsprechende Nachforschungen eingeleitet werden.
 
-Damit kann auch von extern erkannt werden ob es ein Rollback auf ein Backup der Datenbank gab und dementsprechend nachforschungen in die Wege geleitet werden.
-
-Sollte es mehrere Prüfende geben, könnte die Plattform verschiedenen Prüfenden verschiedene STH geben und somit eine Split View auf die Realität erstellen.
-Dies kann durch Gossip, in dem die Prüfenden ihre STH untereinander tauschen, oder eine Veröffentlichung dieser STH unterbunden werden.
-
-Durch die Veröffentlichung hat jede:r Prüfende jederzeit die Möglichkeit, den aktuellen STH herunterzuladen.
-
-\subsection{Zusätzliche Einträge im Log Tree}
-\label{sec:zusaetzliche-eintraege}
-
-Der Log Tree speichert neben der Messwerte und Checklisten auch weitere relevante Ereignisse.
-Es können Alarme, somit Grenzwert Über- und Unterschreitungen, Schwellwertänderungen und administrative Aktionen festgehalten werden.
-Damit kann ein:e Administrator:in nicht unbemerkt einen Grenzwert ändern, um die Über- oder Unterschreitung zu verhindern.
-
-Sollte es eine Korrektur am Messwert geben, wird nicht der Originalwert überschrieben, sondern ein Korrektur Event abgespeichert. Somit entsteht einfach ein neuer Eintrag mit dem Verweis auf den originalen Datensatz und einer Begründung angehangen.
-
-Damit kann der Betreiber dem Kunden gegenüber Veränderungen beweisen und die eigenen Korrekturen nicht Abstreiten.
-Ebenso wird der Widerruf oder die Registrierung von Geräteschlüsseln (Abschnitt~\ref{sec:app-signatur}) und Sensoren als Eintrag festgehalten.
-
-\subsection{Zeit und Datenschutz}
-\label{sec:zeit-datenschutz}
-
-Die Reihenfolge der Einträge und Datensätze wird durch die Position im Log Tree bestimmt und kann nicht mehr verändert werden. Dazu enthält jeder Datensatz ein Zeitstempel des Servers und Messwerte ein Sequenzcounter, die zur richtigen Darstellung genutzt werden können.
-Optional kann zusätzlich der signierte Tree Head über einen externen Timestamp Signatur Dienst (siehe RFC 3161 BIBTEX REF) signiert werden. Somit kann unabhängig der Zeitpunkt belegt werden.
-
-Im Log Tree liegen ausschließlich Hashes und die Klartext Daten in der Datenbank, somit können personenbezogene Daten nach der DSGVO gelöscht werden, ohne, dass der gesamte Log Tree dadurch ungültig wird.
-Wenn ein Datensatz gelöscht wurde, kann dieser im Nachhinein nicht mehr überprüft werden. Der Verifier erkennt jedoch, dass der Datensatz ungülitg potentiell aufgrund einer Löschung des Mitarbeitenden ist.
+Sollte es mehrere Prüfende geben, könnte die Plattform verschiedenen Prüfenden unterschiedliche STHs ausliefern und so eine Split View erzeugen.
+Dies kann durch Gossip, bei dem die Prüfenden ihre STHs untereinander austauschen, oder durch eine Veröffentlichung der STHs unterbunden werden \cite{chuat2015}. Durch die Veröffentlichung hat jede:r Prüfende jederzeit die Möglichkeit, den aktuellen STH herunterzuladen.
 
 \subsection{Speichernutzung}
 \label{sec:speichernutzung}
 
-These ii beschreibt ein Szenario, bei dem 1.000 Sensoren jeweils einen Messpunkt pro Minute erstellen, somit entstehen im Jahr etwa 525,6 Millionen Datensätze, die über die Ingestion in das System eintreffen.
+These ii beschreibt ein Szenario, bei dem 1.000 Sensoren jeweils einen Messpunkt pro Minute erzeugen. Daraus entstehen im Jahr etwa 525,6 Millionen Datensätze, die über die Ingestion in das System gelangen.
+Um die Last im Log Tree zu senken, werden Batching und Epochen kombiniert.
 
-Da sich ein Log Tree im Nachhinein nicht verkleinern lässt, ohne seine Integrität zu verlieren, darf ein Baum immer nur über einen bestimmten Zeitraum gültig sein.
+Zum einen werden die Werte im Log Tree nur in Blöcken abgespeichert. Dazu hält die Ingestion beispielsweise alle Messpunkte eines Kunden aus einer Minute zurück. Dieser Block wird in einem eigenen kleinen Merkle Tree zusammengefasst und anschließend nur dessen Root-Hash als Blatt im Log Tree gespeichert.
+Durch das Batching ist die eingehende Last im Log Tree geringer und dieser wächst langsamer.
+Bei beispielsweise 100 Kund:innen mit je 10 Sensoren sinkt die Anzahl der Blätter um den Faktor 10 auf etwa 52,6 Millionen pro Jahr.
 
-In dem Log Tree werden zum Einen nur Werte über Blöcke abgespeichert, somit wird beispielsweise für ein Kunden in der Ingestion jeder Messpunkt aus einer Minute zurückgehalten. Dieser Block wird in einen eigenen kleinen Merkle Tree gefasst und anschließend nur der Root-Hash des Batches im Log Tree gespeichert.
-Durch das Batching ist die Eingehende Last im Log Tree geringer und dieser wächst langsamer.
-Ein mögliches Beispiel wäre bei 100 Kund:inen, die je 10 Sensoren haben, dass die Anzahl der Blätter um Faktor 10 pro Jahr sinkt auf etwa 52,6 Millionen Einträgen.
+Da die Ingestion die Batches je Kunde bildet, bleibt die Mandantentrennung auch im Log Tree erhalten.
+Um einzelne Sensorwerte zu überprüfen, wird das entsprechende Blatt im Log Tree betrachtet, das den Root-Hash des Blocks enthält. Mit den Datensätzen aus der Datenbank wird der Block rekonstruiert und dessen Root-Hash mit dem Blatt im Log Tree verglichen.
+Unterscheiden sich die beiden Hashes, liegt eine Manipulation in diesem Zeitfenster bei diesem Kunden vor.
 
-Da die Ingestion die Batches nach Kunden generiert bleibt die Mandatentrennung im Log Tree vorhanden.
-Um einzelne Sensorwerte zu überprüfen, wird das entsprechende Blatt im Log Tree betrachtet, das den Tree Head des Batches beinhaltet. Mit den Datensätzen aus der Datenbank kann der Block rekonstruiert werden und dessen Tree Head mit dem aus dem Log Tree verglichen werden.
-Bei Unterschieden in den beiden Hashes, liegt eine Manipulation innerhalb des Zeitfensters bei dem Kunden vor.
+Zum anderen lässt sich ein Log Tree im Nachhinein nicht verkleinern, ohne seine Integrität zu verlieren. Daher darf ein Baum immer nur über einen bestimmten Zeitraum gültig sein.
+Dazu wird jeden Monat ein neuer Log Tree angelegt, der als aktueller Epoch Tree gilt. Ein Epoch Tree enthält damit bei gleichmäßigem Sensor-Input aus dem Szenario von These ii nur noch rund 4,4 Millionen Blätter.
+Dadurch bleiben die Nachweise im Baum klein: Mit $\log_2(4.400.000) \approx 22{,}07$ ergibt sich aufgerundet eine Tiefe von 23, ein Inclusion Proof umfasst also höchstens 23 Hashes.
+Zusammen mit dem Pfad innerhalb eines Blocks (bei 10 Sensoren 4 Hashes) besteht der Nachweis für einen einzelnen Messwert aus höchstens 27 Hashes.
 
+Am Ende eines Monats wird ein finaler STH signiert, veröffentlicht und der gesamte Epoch Tree in einen Read-only-Modus versetzt. Somit kann im Nachhinein nichts mehr geändert werden.
+Des Weiteren beinhaltet der erste Signed Tree Head eines neuen Monats den Wurzel-Hash des vorherigen Monats.
+Dadurch entsteht auf der Ebene der Epoch Trees eine Verkettung, durch die Veränderungen, Löschungen oder das Austauschen ganzer Monate erkannt werden.
 
-Um die Last weiter zu senken, wird in jedem Monat ein neuer Log Tree angelegt, dieser gilt als aktueller Epoch Tree. Somit enthält ein Monats-Epoch-Tree bei gleichmäßigen Sensor Input aus dem Szenario von These ii nur noch rund 4,4 Millionen Blätter.
-Dadurch werden die Nachweise im Baum sehr gering, bei etwa $log_2(4.400.000)\approx 22$ aufgerundet 23 Knoten Tiefe.
+Ein Nachteil dieses Vorgehens ist, dass die Messdaten beim Batching für die Dauer des Zeitfensters ungesichert in der Ingestion zurückgehalten werden. Diese Grenze wird in Kapitel~\ref{ch:diskussion} betrachtet.
+Das Löschen alter Epoch Trees wird hier nicht betrachtet, da dabei die Nachweise verloren gehen. Es wird als Future Work eingeordnet.
 
-Am Ende eines Monats wird ein finaler STH signiert, veröffentlicht und der gesamte Epoch Tree in ein Read Only Modus gebracht. Somit kann im Nachhinein nichts mehr geändert werden.
-Des Weiteren beinhaltet der erste Signed Tree Head eines neuen Monats den Wurzel Hash des vorherigen Monats.
+\subsection{Zusätzliche Einträge im Log Tree}
+\label{sec:zusaetzliche-eintraege}
 
-Somit entsteht auf der Ebene der Epoch Trees eine Verkettung und Veränderungen, Löschungen oder das Austauschen von gesamten Monaten wird erkannt.
+Der Log Tree speichert neben den Messwerten und Checklisten auch weitere relevante Ereignisse.
+Dazu zählen Alarme bei Grenzwertüber- und -unterschreitungen, Änderungen von Schwellwerten und administrative Aktionen.
+Damit kann ein:e Administrator:in nicht unbemerkt einen Grenzwert ändern, um die Über- oder Unterschreitung zu verhindern.
+Ebenso wird der Widerruf oder die Registrierung von Geräteschlüsseln (Abschnitt~\ref{sec:app-signatur}) und Sensoren als Eintrag festgehalten.
 
-Nachteile bei diesem Vorgehen sind, dass beim Batching die Messdaten für das Zeitfenster unsigniert und ungesichert in der Ingestion zurückgehalten werden. Dieses Limit wird im Kapitel \ref{ch:diskussion} betrachtet.
-Auch das Löschen von alten Epoch-Trees wird nicht betrachtet, da dabei die Signaturen verloren gehen. Dies gilt als Future Work.
+Wird ein Messwert korrigiert, wird nicht der Originalwert überschrieben, sondern ein Korrektur-Event abgespeichert. Dabei entsteht ein neuer Eintrag mit einem Verweis auf den ursprünglichen Datensatz und einer Begründung.
+Damit kann der Betreiber Veränderungen gegenüber dem Kunden belegen und eigene Korrekturen nicht abstreiten.
+
+\subsection{Zeit und Datenschutz}
+\label{sec:zeit-datenschutz}
+
+Die Reihenfolge der Einträge und Datensätze wird durch die Position im Log Tree bestimmt und kann nicht mehr verändert werden. Zusätzlich enthält jeder Datensatz einen Zeitstempel des Servers sowie den Frame Counter bzw. die Sequenznummer, die für die korrekte Darstellung genutzt werden können.
+Optional kann der Signed Tree Head zusätzlich von einem externen Zeitstempeldienst nach RFC 3161 mit einem signierten Zeitstempel versehen werden \cite{rfc3161}. Damit lässt sich der Zeitpunkt unabhängig von der Plattform belegen.
+
+Im Log Tree liegen ausschließlich Hashes, die Klartextdaten liegen in der Datenbank. Da beide nur die pseudonymisierte Benutzer:innen-ID enthalten (Abschnitt~\ref{sec:vertraulichkeit-datenschutz}), reicht es für eine Löschung nach Art.~17 DSGVO aus, den Eintrag in der getrennt gespeicherten Zuordnungstabelle zu löschen \cite{dsgvo2016}.
+Danach lässt sich die ID keiner Person mehr zuordnen. Die Datensätze und der Log Tree bleiben unverändert und vollständig prüfbar, da kein Datensatz und kein Blatt entfernt werden muss.
+Ob die verbleibenden Daten damit als anonym gelten, hängt nach Erwägungsgrund~26 DSGVO davon ab, dass eine Re-Identifizierung auch über andere Daten, wie etwa Schichtpläne, nicht mit vertretbarem Aufwand möglich ist.
+Die Löschung der Zuordnung wird selbst als Eintrag im Log Tree festgehalten (Abschnitt~\ref{sec:zusaetzliche-eintraege}), damit nachvollziehbar bleibt, wann sie erfolgt ist.
 
 \section{Übersicht der Gegenmaßnahmen}
 \label{sec:gegenmassnahmen}
 
-Die Tabelle stellt die Bedrohungen nach der STRIDE-Methode aus \ref{sec:stride} mit den Gegenmaßnahmen gegenüber und ordnet diese den Hauptthesen der Arbeit zu.
+Die Tabelle stellt die Bedrohungen nach der STRIDE-Methode aus Abschnitt~\ref{sec:stride} mit den Gegenmaßnahmen gegenüber und ordnet diese den Hauptthesen der Arbeit zu.
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
@@ -288,7 +281,7 @@ Die Tabelle stellt die Bedrohungen nach der STRIDE-Methode aus \ref{sec:stride} 
   & Betreiber bestreitet DB-Änderung & Korrekturen nur als neuer Log-Eintrag mit Verweis und Begründung & i \\
   \midrule
   Information Disclosure & Abhören und Datenabfluss & TLS auf allen Verbindungen, Verschlüsselung der DB at rest & \\
-  & Personenbezogene Daten im Log & Pseudonymisierung, Log speichert nur Hashes, Klartext in der DB bleibt löschbar (DSGVO) & \\
+  & Personenbezogene Daten im Log & Pseudonymisierung, Log speichert nur Hashes, Löschung über die Pseudonym-Zuordnung (DSGVO) & \\
   & Unbefugter Zugriff & Rollenkonzept und Datenminimierung & \\
   \midrule
   Denial of Service & Jamming, Ausfall von Sensor oder Gateway & Frame-Counter, erwartete Messintervalle und Heartbeat, Lücken werden alarmiert & \\
@@ -301,7 +294,7 @@ Die Tabelle stellt die Bedrohungen nach der STRIDE-Methode aus \ref{sec:stride} 
   & Zugriff auf fremde Kundendaten & Mandantentrennung, z.\,B. Row-Level Security über Kunden-ID & \\
   \midrule
   Weitere & Replay & Frame-Counter, Sequenznummer bzw. Nonce, Duplikatprüfung über Hash & \\
-  & Rückdatierung & Reihenfolge durch Hash-Kette, Serverzeitstempel, Plausibilitätsprüfung, optional RFC~3161 & i \\
+  & Rückdatierung & Reihenfolge durch Position im Log Tree, Serverzeitstempel, Plausibilitätsprüfung, optional RFC~3161 & i \\
   & Split View & Austausch der STHs zwischen Prüfenden (Gossip) oder öffentliche Veröffentlichung & i \\
 \end{longtable}
 \endgroup
